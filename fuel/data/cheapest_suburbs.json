@@ -1,0 +1,142 @@
+[
+ {
+  "region": "Greater Brisbane",
+  "suburb": "Virginia",
+  "postcode": 4014,
+  "avg_cpl": 179.4,
+  "stations": 6
+ },
+ {
+  "region": "Rest of QLD",
+  "suburb": "Yarraman",
+  "postcode": 4614,
+  "avg_cpl": 179.5,
+  "stations": 2
+ },
+ {
+  "region": "Greater Brisbane",
+  "suburb": "Brassall",
+  "postcode": 4305,
+  "avg_cpl": 179.9,
+  "stations": 2
+ },
+ {
+  "region": "Greater Brisbane",
+  "suburb": "Willawong",
+  "postcode": 4110,
+  "avg_cpl": 181.6,
+  "stations": 3
+ },
+ {
+  "region": "Greater Brisbane",
+  "suburb": "Manly West",
+  "postcode": 4179,
+  "avg_cpl": 181.7,
+  "stations": 2
+ },
+ {
+  "region": "Greater Brisbane",
+  "suburb": "Cannon Hill",
+  "postcode": 4170,
+  "avg_cpl": 181.8,
+  "stations": 3
+ },
+ {
+  "region": "Greater Brisbane",
+  "suburb": "Tingalpa",
+  "postcode": 4173,
+  "avg_cpl": 182.1,
+  "stations": 6
+ },
+ {
+  "region": "Greater Brisbane",
+  "suburb": "Calamvale",
+  "postcode": 4116,
+  "avg_cpl": 182.2,
+  "stations": 2
+ },
+ {
+  "region": "Greater Brisbane",
+  "suburb": "Sunnybank",
+  "postcode": 4109,
+  "avg_cpl": 182.4,
+  "stations": 4
+ },
+ {
+  "region": "Greater Brisbane",
+  "suburb": "Carina",
+  "postcode": 4152,
+  "avg_cpl": 182.9,
+  "stations": 2
+ },
+ {
+  "region": "Greater Brisbane",
+  "suburb": "Deagon",
+  "postcode": 4017,
+  "avg_cpl": 183.1,
+  "stations": 4
+ },
+ {
+  "region": "Rest of QLD",
+  "suburb": "Biggera Waters",
+  "postcode": 4216,
+  "avg_cpl": 183.2,
+  "stations": 2
+ },
+ {
+  "region": "Greater Brisbane",
+  "suburb": "Acacia Ridge",
+  "postcode": 4110,
+  "avg_cpl": 183.4,
+  "stations": 7
+ },
+ {
+  "region": "Rest of QLD",
+  "suburb": "Arundel",
+  "postcode": 4214,
+  "avg_cpl": 183.5,
+  "stations": 2
+ },
+ {
+  "region": "Rest of QLD",
+  "suburb": "Molendinar",
+  "postcode": 4214,
+  "avg_cpl": 183.5,
+  "stations": 3
+ },
+ {
+  "region": "Greater Brisbane",
+  "suburb": "Underwood",
+  "postcode": 4119,
+  "avg_cpl": 183.6,
+  "stations": 3
+ },
+ {
+  "region": "Greater Brisbane",
+  "suburb": "Kingston",
+  "postcode": 4114,
+  "avg_cpl": 183.9,
+  "stations": 4
+ },
+ {
+  "region": "Greater Brisbane",
+  "suburb": "Woodridge",
+  "postcode": 4114,
+  "avg_cpl": 184.2,
+  "stations": 8
+ },
+ {
+  "region": "Greater Brisbane",
+  "suburb": "Alexandra Hills",
+  "postcode": 4161,
+  "avg_cpl": 184.2,
+  "stations": 3
+ },
+ {
+  "region": "Greater Brisbane",
+  "suburb": "Slacks Creek",
+  "postcode": 4127,
+  "avg_cpl": 184.7,
+  "stations": 4
+ }
+]

@@ -1,0 +1,100 @@
+[
+ {
+  "region": "Greater Brisbane",
+  "weekday_num": 1,
+  "weekday": "Sunday",
+  "avg_diff_vs_week_cpl": 0.18,
+  "observations": 217983
+ },
+ {
+  "region": "Greater Brisbane",
+  "weekday_num": 2,
+  "weekday": "Monday",
+  "avg_diff_vs_week_cpl": 0.09,
+  "observations": 218324
+ },
+ {
+  "region": "Greater Brisbane",
+  "weekday_num": 3,
+  "weekday": "Tuesday",
+  "avg_diff_vs_week_cpl": 0.0,
+  "observations": 217920
+ },
+ {
+  "region": "Greater Brisbane",
+  "weekday_num": 4,
+  "weekday": "Wednesday",
+  "avg_diff_vs_week_cpl": -0.13,
+  "observations": 217985
+ },
+ {
+  "region": "Greater Brisbane",
+  "weekday_num": 5,
+  "weekday": "Thursday",
+  "avg_diff_vs_week_cpl": -0.13,
+  "observations": 218049
+ },
+ {
+  "region": "Greater Brisbane",
+  "weekday_num": 6,
+  "weekday": "Friday",
+  "avg_diff_vs_week_cpl": -0.08,
+  "observations": 218097
+ },
+ {
+  "region": "Greater Brisbane",
+  "weekday_num": 7,
+  "weekday": "Saturday",
+  "avg_diff_vs_week_cpl": 0.06,
+  "observations": 218047
+ },
+ {
+  "region": "Rest of QLD",
+  "weekday_num": 1,
+  "weekday": "Sunday",
+  "avg_diff_vs_week_cpl": 0.07,
+  "observations": 354333
+ },
+ {
+  "region": "Rest of QLD",
+  "weekday_num": 2,
+  "weekday": "Monday",
+  "avg_diff_vs_week_cpl": -0.06,
+  "observations": 354900
+ },
+ {
+  "region": "Rest of QLD",
+  "weekday_num": 3,
+  "weekday": "Tuesday",
+  "avg_diff_vs_week_cpl": -0.03,
+  "observations": 355556
+ },
+ {
+  "region": "Rest of QLD",
+  "weekday_num": 4,
+  "weekday": "Wednesday",
+  "avg_diff_vs_week_cpl": -0.03,
+  "observations": 357230
+ },
+ {
+  "region": "Rest of QLD",
+  "weekday_num": 5,
+  "weekday": "Thursday",
+  "avg_diff_vs_week_cpl": -0.02,
+  "observations": 357352
+ },
+ {
+  "region": "Rest of QLD",
+  "weekday_num": 6,
+  "weekday": "Friday",
+  "avg_diff_vs_week_cpl": 0.0,
+  "observations": 357342
+ },
+ {
+  "region": "Rest of QLD",
+  "weekday_num": 7,
+  "weekday": "Saturday",
+  "avg_diff_vs_week_cpl": 0.06,
+  "observations": 355965
+ }
+]

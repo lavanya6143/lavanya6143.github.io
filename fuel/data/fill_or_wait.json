@@ -1,0 +1,28 @@
+[
+ {
+  "region": "Greater Brisbane",
+  "fuel_type": "Unleaded",
+  "as_of_date": "2026-11-30",
+  "median_cpl": 195.9,
+  "trend_7d_cpl": -12.0,
+  "days_since_hike": 198,
+  "typical_length_days": 34,
+  "drop_so_far_cpl": 45.0,
+  "typical_drop_cpl": 38.0,
+  "cycles_observed": 72,
+  "signal": "NO CLEAR CYCLE - prices are following wholesale costs, not the usual cycle"
+ },
+ {
+  "region": "Rest of QLD",
+  "fuel_type": "Unleaded",
+  "as_of_date": "2026-11-30",
+  "median_cpl": 207.9,
+  "trend_7d_cpl": -10.0,
+  "days_since_hike": 269,
+  "typical_length_days": 1457,
+  "drop_so_far_cpl": 52.0,
+  "typical_drop_cpl": 51.0,
+  "cycles_observed": 1,
+  "signal": "NO CLEAR CYCLE - prices here don't follow a regular hike cycle"
+ }
+]
