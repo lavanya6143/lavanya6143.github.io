@@ -27,7 +27,8 @@ h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.015em;line-height:1.15;margin
 .hero{padding-top:48px}
 .signal{margin-top:32px;display:grid;grid-template-columns:1.3fr 1fr;gap:18px}
 .verdict{border-radius:20px;padding:30px;display:flex;flex-direction:column;justify-content:center;min-height:220px}
-.verdict.fill{background:var(--good-bg);color:var(--good)}.verdict.wait{background:var(--warn-bg);color:var(--warn)}.verdict.na{background:var(--surface);color:var(--muted)}
+.verdict.fill{background:var(--good-bg);color:var(--good)}.verdict.wait{background:var(--warn-bg);color:var(--warn)}.verdict.na{background:var(--surface);color:var(--muted)}.verdict.trend{background:var(--surface);color:var(--text)}
+.verdict .kicker{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:10px}
 .verdict .tag{display:inline-flex;align-items:center;gap:10px;font-size:clamp(36px,6vw,52px);font-weight:800;letter-spacing:-.02em;line-height:1}
 .verdict .tag svg{width:.9em;height:.9em;flex:none}
 .verdict p{color:var(--text);font-size:17px;margin-top:14px;max-width:420px}
@@ -155,18 +156,27 @@ function renderSignal(rows) {
     : kind === "wait"
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
     : "";
-  const head = kind === "fill" ? "Fill now" : kind === "wait" ? "Wait" : "No clear cycle";
   const why = s.includes(" - ") ? s.split(" - ")[1] : "";
   const v = $("verdict");
-  v.className = "verdict " + kind;
   const t7 = b.trend_7d_cpl;
-  const trendTxt = t7 == null ? "" : Math.abs(t7) < 0.5 ? "Prices were flat over the past week." :
-    `Prices ${t7 < 0 ? "fell" : "rose"} ${Math.abs(t7).toFixed(1)} c/L over the past week.`;
-  v.innerHTML = `<div class="tag">${icon}${head}</div><p>${why ? why.charAt(0).toUpperCase() + why.slice(1) + "." : ""} ${
-    kind === "wait" && b.typical_length_days != null && b.days_since_hike != null
-      ? `A typical Brisbane cycle lasts about ${b.typical_length_days} days; this one is ${b.days_since_hike} days old.`
-      : kind === "fill" ? "Prices are near the bottom of the cycle, and the next hike is usually close."
-      : `Brisbane usually hikes about every ${b.typical_length_days ?? "–"} days, but the last overnight hike was ${b.days_since_hike ?? "–"} days ago, so the cycle model sits this one out. ${trendTxt}`}</p>`;
+  // No regular cycle: describe what prices did this week (no prediction). Moves under 1 c/L count as flat.
+  const trendDir = t7 == null || Math.abs(t7) < 1 ? null : t7 < 0 ? "falling" : "rising";
+  if (kind === "na" && trendDir) {
+    const arrow = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${
+      trendDir === "falling" ? "M12 4v16M5 13l7 7 7-7" : "M12 20V4M5 11l7-7 7 7"}"/></svg>`;
+    v.className = "verdict trend";
+    v.innerHTML = `<div class="kicker">No regular cycle right now</div><div class="tag">${arrow}Prices ${trendDir}</div><p>Prices ${
+      trendDir === "falling" ? "dropped" : "rose"} ${Math.abs(t7).toFixed(1)} c/L this week. Brisbane usually hikes about every ${
+      b.typical_length_days ?? "–"} days, but the last overnight hike was ${b.days_since_hike ?? "–"} days ago, so the cycle model sits this one out.</p>`;
+  } else {
+    const head = kind === "fill" ? "Fill now" : kind === "wait" ? "Wait" : "No clear cycle";
+    v.className = "verdict " + kind;
+    v.innerHTML = `<div class="tag">${icon}${head}</div><p>${why ? why.charAt(0).toUpperCase() + why.slice(1) + "." : ""} ${
+      kind === "wait" && b.typical_length_days != null && b.days_since_hike != null
+        ? `A typical Brisbane cycle lasts about ${b.typical_length_days} days; this one is ${b.days_since_hike} days old.`
+        : kind === "fill" ? "Prices are near the bottom of the cycle, and the next hike is usually close."
+        : `Brisbane usually hikes about every ${b.typical_length_days ?? "–"} days, but the last overnight hike was ${b.days_since_hike ?? "–"} days ago, and prices were flat this week.`}</p>`;
+  }
   $("f-price").textContent = num(b.median_cpl);
   $("f-trend").textContent = t7 == null ? "–" : (t7 > 0 ? "+" : t7 < 0 ? "−" : "") + Math.abs(t7).toFixed(1);
   $("f-days").textContent = b.days_since_hike ?? "–";
