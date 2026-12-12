@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QLD Fuel Price Intelligence | Fill up now, or wait?</title>
+<meta name="description" content="Brisbane petrol price cycles from 8 years of Queensland Government fuel price data: should you fill up today or wait? A Databricks lakehouse project by Lavanya Malavagoppa Gangadhara.">
+<style>
+:root{--bg:#fbfbfd;--surface:#f5f5f7;--card:#fff;--text:#1d1d1f;--muted:#6e6e73;--accent:#0071e3;--line:#d2d2d7;--grid:#e8e8ed;
+  --s-cheap:#0071e3;--s-dear:#c2410c;--good:#1a7f37;--good-bg:#e8f6ec;--warn:#9a5b00;--warn-bg:#fff4e0}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--surface:#161618;--card:#1d1d1f;--text:#f5f5f7;--muted:#a1a1a6;--accent:#2997ff;--line:#3a3a3c;--grid:#2c2c2e;
+  --s-cheap:#2997ff;--s-dear:#ea6a1f;--good:#4ac26b;--good-bg:#12261a;--warn:#f0b44c;--warn-bg:#2a2010}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:980px;margin:0 auto;padding:0 22px}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;justify-content:space-between;align-items:center;height:48px;font-size:14px}
+nav strong{font-weight:600}
+section{padding:56px 0}section+section{border-top:1px solid var(--line)}
+h1{font-size:clamp(34px,6vw,56px);line-height:1.07;letter-spacing:-.02em;font-weight:700}
+h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.015em;line-height:1.15;margin-bottom:8px}
+.eyebrow{font-size:14px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.lede{font-size:clamp(17px,2.2vw,21px);color:var(--muted);max-width:680px;margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px}
+/* hero signal */
+.hero{padding-top:48px}
+.signal{margin-top:32px;display:grid;grid-template-columns:1.3fr 1fr;gap:18px}
+.verdict{border-radius:20px;padding:30px;display:flex;flex-direction:column;justify-content:center;min-height:220px}
+.verdict.fill{background:var(--good-bg);color:var(--good)}.verdict.wait{background:var(--warn-bg);color:var(--warn)}.verdict.na{background:var(--surface);color:var(--muted)}
+.verdict .tag{display:inline-flex;align-items:center;gap:10px;font-size:clamp(36px,6vw,52px);font-weight:800;letter-spacing:-.02em;line-height:1}
+.verdict .tag svg{width:.9em;height:.9em;flex:none}
+.verdict p{color:var(--text);font-size:17px;margin-top:14px;max-width:420px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fact{background:var(--surface);border-radius:16px;padding:16px 18px}
+.fact b{display:block;font-size:28px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.fact span{font-size:13px;color:var(--muted)}
+.asof{font-size:13px;color:var(--muted);margin-top:14px}
+/* charts */
+.chart{position:relative;margin-top:24px}
+#series-chart{padding:16px 10px 10px}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{fill:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 4px 18px rgba(0,0,0,.12);white-space:nowrap;opacity:0;transition:opacity .12s;transform:translate(-50%,-100%)}
+.tip b{font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+details{margin-top:16px;font-size:14px}summary{cursor:pointer;color:var(--accent)}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600;font-size:13px}
+td.num,th.num{text-align:right}
+.tablewrap{max-height:320px;overflow:auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}
+.pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--surface);color:var(--muted)}
+/* how it's built */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0;font-size:14px}
+.flow span{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-weight:600}
+.flow em{color:var(--muted);font-style:normal}
+ul.points{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;margin-top:8px}
+ul.points li{font-size:15px;padding-left:18px;position:relative}
+ul.points li::before{content:"";position:absolute;left:0;top:.6em;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.btn{display:inline-block;margin-top:26px;background:var(--accent);color:#fff;border-radius:999px;padding:11px 22px;font-weight:600}
+.btn:hover{text-decoration:none;opacity:.9}
+footer{padding:36px 0 60px;font-size:13px;color:var(--muted)}
+.err{color:var(--s-dear);font-size:14px;margin-top:12px}
+@media(max-width:760px){.signal,.two{grid-template-columns:1fr}ul.points{grid-template-columns:1fr}.card{padding:20px}section{padding:44px 0}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><strong>QLD Fuel Price Intelligence</strong><a href="/">← Lavanya's portfolio</a></div></nav>
+
+<section class="hero"><div class="wrap">
+  <p class="eyebrow">Brisbane · Unleaded 91</p>
+  <h1>Fill up now, or wait?</h1>
+  <p class="lede">Brisbane petrol prices move in cycles: a sudden hike, then weeks of slow decline. Eight years of Queensland Government price reports tell us where we are in the cycle today.</p>
+  <div class="signal">
+    <div id="verdict" class="verdict na"><div class="tag">Loading…</div><p></p></div>
+    <div class="facts">
+      <div class="fact"><b id="f-price">–</b><span>median price, c/L</span></div>
+      <div class="fact"><b id="f-trend">–</b><span>c/L change over 7 days</span></div>
+      <div class="fact"><b id="f-days">–</b><span>days since the last hike</span></div>
+      <div class="fact"><b id="f-len">–</b><span>typical cycle length, days</span></div>
+    </div>
+  </div>
+  <p class="asof" id="asof"></p>
+</div></section>
+
+<section><div class="wrap">
+  <p class="eyebrow">The price cycle</p>
+  <h2>Brisbane's median unleaded price, last 12 months</h2>
+  <p class="lede" id="cycle-lede">Each sharp jump is a cycle restart. Hover or tap the chart for daily prices.</p>
+  <div class="chart card" id="series-chart"><div class="tip"></div></div>
+  <div class="legend"><span><i style="background:var(--s-cheap)"></i>Daily median across Greater Brisbane stations</span><span><i style="background:var(--s-dear);border-radius:50%"></i>Hike day (median up ≥ 8 c/L overnight; staged hikes count once)</span></div>
+  <details><summary>Show recent cycles as a table</summary><div class="tablewrap"><table id="cycles-table"></table></div></details>
+</div></section>
+
+<section><div class="wrap">
+  <div class="two">
+    <div>
+      <p class="eyebrow">Day of the week</p>
+      <h2 id="dow-title">Cheapest day to fill up</h2>
+      <p class="lede" style="font-size:16px">Average difference from that station's own weekly average, Greater Brisbane. Comparing each station with itself removes the overall price level.</p>
+      <div class="chart" id="dow-chart"><div class="tip"></div></div>
+      <p id="dow-note" style="font-size:15px;margin-top:12px"></p>
+      <div class="legend"><span><i style="background:var(--s-cheap)"></i>Cheaper than the week</span><span><i style="background:var(--s-dear)"></i>Dearer than the week</span></div>
+      <details><summary>Show as a table</summary><table id="dow-table"></table></details>
+    </div>
+    <div>
+      <p class="eyebrow">Where</p>
+      <h2>Cheapest suburbs</h2>
+      <p class="lede" style="font-size:16px" id="sub-lede">Average unleaded price on the latest day, suburbs with at least two stations.</p>
+      <div class="tablewrap" style="max-height:none"><table id="sub-table"></table></div>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <p class="eyebrow">How it's built</p>
+  <h2>A production-style lakehouse on Databricks</h2>
+  <div class="flow"><span>QLD open data (CKAN API)</span><em>→</em><span>Bronze</span><em>→</em><span>Silver: MERGE + data quality</span><em>→</em><span>SCD2 station history</span><em>→</em><span>Gold insights</span><em>→</em><span>JSON → this page</span></div>
+  <ul class="points">
+    <li><b>Incremental and idempotent:</b> an ingestion manifest and a watermark mean re-runs load nothing twice.</li>
+    <li><b>Delta MERGE</b> upserts price reports on (station, fuel, timestamp).</li>
+    <li><b>Data quality:</b> bad rows go to a quarantine table with a reason, never silently dropped.</li>
+    <li><b>SCD Type 2</b> station dimension tracks brand changes over time.</li>
+    <li><b>Changes-only source</b> forward-filled into a daily price per station (capped at 30 days).</li>
+    <li><b>Tested and deployed as code:</b> PySpark logic unit-tested with pytest; job deployed with Databricks Asset Bundles.</li>
+  </ul>
+  <a class="btn" href="https://github.com/lavanya6143/qld-fuel-intelligence" target="_blank" rel="noopener">View the code on GitHub</a>
+</div></section>
+
+<footer><div class="wrap">Data: Queensland Government Open Data Portal, <i>Fuel price reporting</i> (CC BY 4.0). Open data is published monthly, so the signal is as of the latest published day. Not financial advice: just a curious data engineer who used to work at a servo in Woolloongabba.</div></footer>
+
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const $ = (id) => document.getElementById(id);
+const fmtDate = (s, o = {day: "numeric", month: "short", year: "numeric"}) =>
+  new Date(s + "T00:00:00").toLocaleDateString("en-AU", o);
+const num = (v, d = 1) => (v == null || isNaN(v) ? "–" : Number(v).toFixed(d));
+function el(tag, attrs = {}, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const load = (n) => fetch(`data/${n}.json`, {cache: "no-cache"}).then((r) => { if (!r.ok) throw new Error(n); return r.json(); });
+
+function renderSignal(rows) {
+  const b = rows.find((r) => r.region === "Greater Brisbane") || rows[0];
+  if (!b) return;
+  const s = b.signal || "";
+  const kind = s.startsWith("FILL") ? "fill" : s.startsWith("WAIT") ? "wait" : "na";
+  const icon = kind === "fill"
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>'
+    : kind === "wait"
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+    : "";
+  const head = kind === "fill" ? "Fill now" : kind === "wait" ? "Wait" : "No clear cycle";
+  const why = s.includes(" - ") ? s.split(" - ")[1] : "";
+  const v = $("verdict");
+  v.className = "verdict " + kind;
+  const t7 = b.trend_7d_cpl;
+  const trendTxt = t7 == null ? "" : Math.abs(t7) < 0.5 ? "Prices were flat over the past week." :
+    `Prices ${t7 < 0 ? "fell" : "rose"} ${Math.abs(t7).toFixed(1)} c/L over the past week.`;
+  v.innerHTML = `<div class="tag">${icon}${head}</div><p>${why ? why.charAt(0).toUpperCase() + why.slice(1) + "." : ""} ${
+    kind === "wait" && b.typical_length_days != null && b.days_since_hike != null
+      ? `A typical Brisbane cycle lasts about ${b.typical_length_days} days; this one is ${b.days_since_hike} days old.`
+      : kind === "fill" ? "Prices are near the bottom of the cycle, and the next hike is usually close."
+      : `Brisbane usually hikes about every ${b.typical_length_days ?? "–"} days, but the last overnight hike was ${b.days_since_hike ?? "–"} days ago, so the cycle model sits this one out. ${trendTxt}`}</p>`;
+  $("f-price").textContent = num(b.median_cpl);
+  $("f-trend").textContent = t7 == null ? "–" : (t7 > 0 ? "+" : t7 < 0 ? "−" : "") + Math.abs(t7).toFixed(1);
+  $("f-days").textContent = b.days_since_hike ?? "–";
+  $("f-len").textContent = b.typical_length_days ?? "–";
+  $("asof").textContent = `Signal as of ${fmtDate(b.as_of_date, {weekday: "long", day: "numeric", month: "long", year: "numeric"})}, the latest published day, based on ${b.cycles_observed ?? "–"} completed Brisbane cycles.`;
+}
+
+function attachTip(box, svg, W, xs, onIndex) {
+  const tip = box.querySelector(".tip");
+  const move = (ev) => {
+    const r = svg.getBoundingClientRect();
+    const p = ev.touches ? ev.touches[0] : ev;
+    const x = ((p.clientX - r.left) / r.width) * W;
+    let i = 0, best = Infinity;
+    xs.forEach((xx, k) => { const d = Math.abs(xx - x); if (d < best) { best = d; i = k; } });
+    const html = onIndex(i);
+    if (!html) return;
+    tip.innerHTML = html;
+    tip.style.opacity = 1;
+    const bx = box.getBoundingClientRect();
+    tip.style.left = Math.min(Math.max(p.clientX - bx.left, 70), bx.width - 70) + "px";
+    tip.style.top = (r.top - bx.top + 6) + "px";
+  };
+  const hide = () => { tip.style.opacity = 0; onIndex(-1); };
+  svg.addEventListener("pointermove", move);
+  svg.addEventListener("touchstart", move, {passive: true});
+  svg.addEventListener("pointerleave", hide);
+}
+
+function renderSeries(series, hikeThreshold = 8) {
+  const box = $("series-chart");
+  if (!series.length) { box.insertAdjacentHTML("beforeend", '<p class="err">No series data.</p>'); return; }
+  // Draw at the real width so axis text stays readable on phones.
+  const W = Math.max(320, Math.min(900, Math.round(box.clientWidth - 2))), H = W < 600 ? 250 : 340;
+  const m = {t: 28, r: 10, b: 30, l: 40}, narrow = W < 600;
+  const pts = series.map((d) => ({d: d.price_date, v: +d.median_cpl}));
+  const t0 = new Date(pts[0].d).getTime(), t1 = new Date(pts[pts.length - 1].d).getTime();
+  let lo = Math.min(...pts.map((p) => p.v)), hi = Math.max(...pts.map((p) => p.v));
+  lo = Math.floor((lo - 3) / 10) * 10; hi = Math.ceil((hi + 3) / 10) * 10;
+  const x = (d) => m.l + ((new Date(d).getTime() - t0) / Math.max(1, t1 - t0)) * (W - m.l - m.r);
+  const y = (v) => m.t + (1 - (v - lo) / (hi - lo)) * (H - m.t - m.b);
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Line chart of Brisbane median unleaded price over the last 12 months"});
+  box.prepend(svg);
+  for (let v = lo; v <= hi; v += 10) {
+    el("line", {x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: "var(--grid)", "stroke-width": 1}, svg);
+    el("text", {x: m.l - 8, y: y(v) + 4, "text-anchor": "end"}, svg).textContent = v;
+  }
+  el("text", {x: m.l - 8, y: m.t - 6, "text-anchor": "end"}, svg).textContent = "c/L";
+  const seen = new Set();
+  pts.forEach((p) => {
+    const key = p.d.slice(0, 7);
+    if (!seen.has(key) && +p.d.slice(8, 10) <= 7) {
+      seen.add(key);
+      if (narrow && seen.size % 2 === 0) return;
+      el("text", {x: x(p.d), y: H - 8, "text-anchor": "middle"}, svg).textContent = fmtDate(p.d, {month: "short"});
+    }
+  });
+  el("path", {d: pts.map((p, i) => (i ? "L" : "M") + x(p.d).toFixed(1) + " " + y(p.v).toFixed(1)).join(""),
+    fill: "none", stroke: "var(--s-cheap)", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round"}, svg);
+  // Same rule as the pipeline: a jump within 3 days of the previous jump is the same (staged) hike.
+  let lastJump = -99;
+  pts.forEach((p, i) => {
+    if (i && p.v - pts[i - 1].v >= hikeThreshold) {
+      if (i - lastJump > 3)
+        el("circle", {cx: x(p.d), cy: y(p.v), r: 4.5, fill: "var(--s-dear)", stroke: "var(--card)", "stroke-width": 2}, svg);
+      lastJump = i;
+    }
+  });
+  const cross = el("line", {y1: m.t, y2: H - m.b, stroke: "var(--muted)", "stroke-width": 1, "stroke-dasharray": "3 3", opacity: 0}, svg);
+  const dot = el("circle", {r: 5, fill: "var(--s-cheap)", stroke: "var(--card)", "stroke-width": 2, opacity: 0}, svg);
+  attachTip(box, svg, W, pts.map((p) => x(p.d)), (i) => {
+    if (i < 0) { cross.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); return ""; }
+    const p = pts[i], ch = i ? p.v - pts[i - 1].v : 0;
+    cross.setAttribute("x1", x(p.d)); cross.setAttribute("x2", x(p.d)); cross.setAttribute("opacity", 1);
+    dot.setAttribute("cx", x(p.d)); dot.setAttribute("cy", y(p.v)); dot.setAttribute("opacity", 1);
+    return `${fmtDate(p.d, {weekday: "short", day: "numeric", month: "short"})}<br><b>${p.v.toFixed(1)} c/L</b>${
+      Math.abs(ch) >= 0.1 ? ` <span style="color:var(--muted)">(${ch > 0 ? "+" : ""}${ch.toFixed(1)})</span>` : ""}`;
+  });
+}
+
+function renderCycles(cycles) {
+  const c = cycles.filter((r) => r.region === "Greater Brisbane").slice(0, 24);
+  $("cycles-table").innerHTML = "<tr><th>Hike day</th><th class=num>Length (days)</th><th class=num>Hike (c/L)</th><th class=num>Peak</th><th class=num>Trough</th></tr>" +
+    c.map((r) => `<tr><td>${fmtDate(r.start_date)}</td><td class=num>${r.length_days}</td><td class=num>+${num(r.hike_cpl)}</td><td class=num>${num(r.peak_cpl)}</td><td class=num>${num(r.trough_cpl)}</td></tr>`).join("");
+  if (c.length) {
+    const lens = c.map((r) => +r.length_days).sort((a, b) => a - b), hikes = c.map((r) => +r.hike_cpl).sort((a, b) => a - b);
+    const med = (a) => a[Math.floor(a.length / 2)];
+    $("cycle-lede").textContent = `Each orange dot is a hike: the median jumps overnight, then drifts down for weeks. Over the last ${c.length} completed cycles, a cycle lasted a median ${med(lens)} days and started with a ${num(med(hikes))} c/L jump. Hover or tap for daily prices.`;
+  }
+}
+
+function renderDow(rows) {
+  const d = rows.filter((r) => r.region === "Greater Brisbane").sort((a, b) => a.weekday_num - b.weekday_num);
+  const order = [2, 3, 4, 5, 6, 7, 1]; // Monday first
+  d.sort((a, b) => order.indexOf(+a.weekday_num) - order.indexOf(+b.weekday_num));
+  if (!d.length) return;
+  const cheapest = d.reduce((a, b) => (+b.avg_diff_vs_week_cpl < +a.avg_diff_vs_week_cpl ? b : a));
+  $("dow-title").textContent = `Cheapest day: ${cheapest.weekday}`;
+  const dearest = d.reduce((a, b) => (+b.avg_diff_vs_week_cpl > +a.avg_diff_vs_week_cpl ? b : a));
+  const spread = +dearest.avg_diff_vs_week_cpl - +cheapest.avg_diff_vs_week_cpl;
+  $("dow-note").textContent = `But the gap between ${cheapest.weekday} and ${dearest.weekday} is only ${spread.toFixed(2)} c/L, about 50 cents on a 50 L tank at most. Timing the cycle matters far more than the weekday.`;
+  const W = 440, rowH = 34, m = {l: 44, r: 60, t: 6}, H = m.t + d.length * rowH;
+  const maxAbs = Math.max(...d.map((r) => Math.abs(+r.avg_diff_vs_week_cpl)), 0.5);
+  const mid = m.l + (W - m.l - m.r) / 2, half = (W - m.l - m.r) / 2;
+  const box = $("dow-chart");
+  const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Bar chart of price difference by weekday"});
+  box.prepend(svg);
+  el("line", {x1: mid, x2: mid, y1: 0, y2: H, stroke: "var(--line)", "stroke-width": 1}, svg);
+  const bars = [];
+  d.forEach((r, i) => {
+    const v = +r.avg_diff_vs_week_cpl, w = Math.max(2, (Math.abs(v) / maxAbs) * half), yy = m.t + i * rowH;
+    el("text", {x: 0, y: yy + rowH / 2 + 4}, svg).textContent = r.weekday.slice(0, 3);
+    const bx = v < 0 ? mid - w : mid;
+    bars.push(el("rect", {x: bx, y: yy + 7, width: w, height: rowH - 14, rx: 4, fill: v < 0 ? "var(--s-cheap)" : "var(--s-dear)"}, svg));
+    el("text", {x: v < 0 ? bx - 6 : bx + w + 6, y: yy + rowH / 2 + 4, "text-anchor": v < 0 ? "end" : "start"}, svg).textContent = (v > 0 ? "+" : "") + v.toFixed(2);
+  });
+  const tip = box.querySelector(".tip");
+  svg.addEventListener("pointermove", (ev) => {
+    const r = svg.getBoundingClientRect(), i = Math.floor(((ev.clientY - r.top) / r.height) * H / rowH);
+    const row = d[Math.max(0, Math.min(d.length - 1, i))];
+    bars.forEach((b, k) => b.setAttribute("opacity", d[k] === row ? 1 : 0.45));
+    tip.innerHTML = `${row.weekday}<br><b>${(+row.avg_diff_vs_week_cpl > 0 ? "+" : "") + num(row.avg_diff_vs_week_cpl, 2)} c/L</b> vs the week<br><span style="color:var(--muted)">${Number(row.observations).toLocaleString()} station-days</span>`;
+    const bx = box.getBoundingClientRect();
+    tip.style.left = (ev.clientX - bx.left) + "px"; tip.style.top = (ev.clientY - bx.top - 10) + "px"; tip.style.opacity = 1;
+  });
+  svg.addEventListener("pointerleave", () => { tip.style.opacity = 0; bars.forEach((b) => b.setAttribute("opacity", 1)); });
+  $("dow-table").innerHTML = "<tr><th>Day</th><th class=num>vs week (c/L)</th><th class=num>Station-days</th></tr>" +
+    d.map((r) => `<tr><td>${r.weekday}</td><td class=num>${num(r.avg_diff_vs_week_cpl, 2)}</td><td class=num>${Number(r.observations).toLocaleString()}</td></tr>`).join("");
+}
+
+function renderSuburbs(rows) {
+  const r = rows.slice(0, 12);
+  $("sub-table").innerHTML = "<tr><th>Suburb</th><th>Region</th><th class=num>c/L</th><th class=num>Stations</th></tr>" +
+    r.map((s) => `<tr><td>${s.suburb} <span style="color:var(--muted)">${s.postcode ?? ""}</span></td><td><span class="pill">${s.region === "Greater Brisbane" ? "Brisbane" : "Regional"}</span></td><td class=num>${num(s.avg_cpl)}</td><td class=num>${s.stations}</td></tr>`).join("");
+}
+
+Promise.all(["fill_or_wait", "brisbane_series", "price_cycles", "day_of_week", "cheapest_suburbs"].map(load))
+  .then(([sig, series, cycles, dow, subs]) => {
+    renderSignal(sig); renderSeries(series); renderCycles(cycles); renderDow(dow); renderSuburbs(subs);
+  })
+  .catch((e) => { $("verdict").innerHTML = '<div class="tag" style="font-size:24px">Data unavailable</div><p class="err">Could not load ' + e.message + '.json</p>'; });
+</script>
+</body>
+</html>
